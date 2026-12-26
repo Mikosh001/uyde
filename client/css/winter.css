@@ -1,0 +1,122 @@
+#snow {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+body:not(.winter) #snow,
+body:not(.festive) .decor {
+  display: none;
+}
+.snowy {
+  position: relative;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.snowCap {
+  position: absolute;
+  display: block;
+  height: 25px;
+  bottom: calc(100% - 7px);
+  left: 0;
+  width: 100%;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  z-index: 2;
+}
+.snowCap:active {
+  cursor: grabbing;
+}
+.hero.snowy {
+  position: relative;
+}
+/* All baubles pivot at the point where their string meets the wire. */
+.winter .decor .lamp {
+  animation: warmPulse 4.8s ease-in-out var(--delay) infinite;
+}
+.winter .bauble {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: swing var(--period) ease-in-out var(--delay) infinite;
+}
+@keyframes warmPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  36% {
+    opacity: 0.8;
+  }
+  55%,
+  63% {
+    opacity: 0.09;
+  }
+  86% {
+    opacity: 0.97;
+  }
+}
+@keyframes swing {
+  0%,
+  100% {
+    transform: rotate(-13deg);
+  }
+  50% {
+    transform: rotate(12deg);
+  }
+}
+html[data-motion='light'] .decor .lamp {
+  animation-duration: 6s;
+}
+html[data-motion='light'] .bauble {
+  animation-name: smallSwing;
+  animation-duration: 5.6s;
+}
+@keyframes smallSwing {
+  0%,
+  100% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+html.paused * {
+  animation-play-state: paused !important;
+}
+.winter:not(.festive) .head {
+  padding-top: 0;
+  height: 88px;
+}
+.winter.festive .head {
+  height: 118px;
+  padding-top: 34px;
+}
+.winter .sheet .artGrid {
+  row-gap: 11px;
+}
+.winter .actions {
+  gap: 19px;
+}
+.winter .herofoot {
+  margin-top: 22px;
+}
+.winter .rowbtn {
+  margin-top: 3px;
+}
+@media (max-width: 925px) {
+  .winter:not(.festive) .head {
+    height: 72px;
+  }
+  .winter.festive .head {
+    height: 104px;
+    padding-top: 32px;
+  }
+}
+
+@media (max-width: 760px) {
+  .winter .sheet .artGrid {
+    row-gap: 10px;
+  }
+}
