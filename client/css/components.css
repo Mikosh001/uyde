@@ -1,0 +1,364 @@
+button.brand {
+  padding: 0;
+  white-space: nowrap;
+}
+.langBtn {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.88rem;
+  border: 1px solid var(--line);
+  background: #fff9;
+  gap: 7px;
+  border-radius: 99px;
+  padding: 0 13px;
+}
+.langBtn svg:last-child {
+  opacity: 0.65;
+}
+.top .cluster {
+  flex-shrink: 0;
+}
+.arriving {
+  animation: enter 0.18s ease-out;
+}
+.hero .pot .taskArt {
+  width: 100%;
+  height: auto;
+  animation: float 6s ease-in-out infinite;
+}
+.hero .pot .taskArt img {
+  filter: none;
+}
+.hero .pot {
+  filter: drop-shadow(0 10px 9px #26381614);
+}
+.taskArt {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  aspect-ratio: 1;
+  width: 55px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.taskArt img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.taskArt img[data-sheet] {
+  position: absolute;
+  max-width: none;
+  width: 400%;
+  height: 300%;
+  left: calc(-100% * var(--col));
+  top: calc(-100% * var(--row));
+  object-fit: fill;
+}
+.currentArt .taskArt {
+  width: 32px;
+}
+.picker {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 6px 10px;
+}
+.picker summary {
+  font-size: 0.92rem;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 620;
+  min-height: 38px;
+  list-style: none;
+}
+.picker summary::-webkit-details-marker {
+  display: none;
+}
+.picker summary > svg {
+  margin-left: auto;
+}
+.picker[open] summary > svg {
+  transform: rotate(180deg);
+}
+.artGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 9px 0 2px;
+}
+.choice {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  line-height: 1.15;
+  padding: 4px 1px 6px;
+  font-size: 0.69rem;
+  font-weight: 540;
+  border: 1px solid transparent;
+  background: var(--bg);
+  border-radius: 12px;
+}
+.choice .taskArt {
+  width: 46px;
+}
+.choice[aria-pressed='true'] {
+  background: var(--light);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 680;
+}
+.choice[aria-pressed='true'] .taskArt {
+  animation: pop 0.22s ease-out;
+}
+.match {
+  font-size: 0.77rem;
+  min-height: 32px;
+  margin-top: 4px;
+}
+.match.matched {
+  color: var(--muted);
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.pair label {
+  min-width: 0;
+}
+.pair select,
+.pair input {
+  padding-inline: 8px;
+}
+.taskrow .rowbtn:hover .taskArt,
+.rowbtn:hover .taskArt {
+  transform: rotate(-4deg) scale(1.05);
+}
+.taskArt {
+  transition: transform 0.2s;
+}
+.tile:hover,
+.tick:hover {
+  translate: 0 -2px;
+}
+.tile,
+.tick {
+  transition:
+    translate 0.2s,
+    background 0.18s;
+}
+.bar i {
+  transform-origin: left;
+  animation: stretch 0.45s ease-out;
+}
+.navs .sel svg {
+  animation: pop 0.25s ease-out;
+}
+#toast {
+  line-height: 1.4;
+}
+form[data-busy] button[type='submit'] {
+  opacity: 0.6;
+  pointer-events: none;
+}
+@keyframes stretch {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes float {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes pop {
+  0% {
+    scale: 0.84;
+  }
+  65% {
+    scale: 1.09;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@media (min-width: 926px) and (max-width: 1080px) {
+  .navs button {
+    padding: 0 6px;
+    font-size: 0.86rem;
+  }
+  .head {
+    gap: 7px;
+  }
+  .head .langBtn svg {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .artGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .choice .taskArt {
+    width: 42px;
+  }
+  .choice {
+    font-size: 0.7rem;
+    gap: 1px;
+  }
+  .taskArt {
+    width: 47px;
+  }
+  .head .langBtn {
+    font-size: 0.81rem;
+    min-height: 42px;
+    padding-inline: 11px;
+    gap: 5px;
+  }
+  .head .langBtn svg:first-child {
+    display: none;
+  }
+  .sheet form.gap {
+    gap: 12px;
+  }
+  .hero .pot {
+    right: -3%;
+  }
+  .sheet {
+    overscroll-behavior: contain;
+  }
+}
+@media (max-width: 390px) {
+  .head .cluster {
+    gap: 5px;
+  }
+  .head .langBtn {
+    padding: 0 6px;
+    border: none;
+    background: none;
+  }
+  .head .langBtn svg {
+    display: none;
+  }
+  .head .brand {
+    font-size: 1.38rem;
+  }
+  .head .icon {
+    min-width: 39px;
+    width: 39px;
+    min-height: 39px;
+  }
+  .pair {
+    grid-template-columns: 1fr;
+  }
+  .tile .number {
+    font-size: 1.23rem;
+  }
+}
+html[data-motion='off'] *,
+html[data-motion='off'] *::before,
+html[data-motion='off'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+html[data-motion='light']
+  :is(.hero .pot .taskArt, .glint, .bar i, .arriving, .villa, .navs .sel svg, .sheet) {
+  animation: none;
+}
+html[data-motion='light'] button:active {
+  transform: none;
+}
+::selection {
+  color: var(--ink);
+  background: var(--hero);
+}
+.motionChoice {
+  margin: 14px 0 8px;
+}
+.motionChoice select {
+  color: var(--accent);
+  font-weight: 600;
+}
+output {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.langBtn,
+.top .cluster .icon,
+.toggle.yes {
+  color: var(--accent);
+}
+body[data-hue] .navs button.sel {
+  color: var(--accent);
+}
+input:focus-visible,
+select:focus-visible,
+button:focus-visible {
+  outline-color: color-mix(in srgb, var(--accent) 76%, white);
+}
+html[data-motion='full'] .navs button.sel svg {
+  animation: pop 0.32s ease-out;
+}
+html[data-motion='full'] .hero .pot:hover .taskArt {
+  scale: 1.045;
+}
+html[data-motion='full'] .taskArt {
+  transition:
+    transform 0.22s,
+    scale 0.3s;
+}
+@media (hover: hover) {
+  .langBtn:hover {
+    background: var(--light);
+  }
+  .actions .primary:hover svg {
+    rotate: 90deg;
+  }
+  .actions .primary svg {
+    transition: rotate 0.32s;
+  }
+}
+
+.heroBody {
+  margin-inline-end: -3%;
+}
+.hero .pot {
+  right: 0;
+}
+@media (max-width: 760px) {
+  .heroText {
+    width: 55%;
+  }
+  .hero .pot {
+    right: 0;
+    width: 46%;
+  }
+}
+@media (max-width: 360px) {
+  .hero h2 {
+    font-size: 1.38rem;
+  }
+}
+@media (max-height: 720px) {
+  .sheet {
+    max-height: 95dvh;
+  }
+}
+@media (max-width: 360px) {
+  .sheet {
+    padding-inline: 14px;
+  }
+  .sheet .artGrid {
+    gap: 5px;
+  }
+}
+.snowy .currentArt {
+  pointer-events: none;
+}
+body:not(.winter) .welcome-copy .actions .secondary:hover {
+  background: white;
+}

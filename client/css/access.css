@@ -1,0 +1,230 @@
+body.entry {
+  background:
+    radial-gradient(ellipse at 73% 48%, #f9e6bc70, transparent 46%),
+    linear-gradient(165deg, #ffffff45, transparent 55%), var(--bg);
+}
+body.entry.winter {
+  background:
+    radial-gradient(ellipse at 74% 49%, #f9e7bd80, transparent 43%),
+    linear-gradient(153deg, #f3f8fa, #e0edf2 83%, #f9fcff);
+}
+.entry .top {
+  background: none;
+  border: 0;
+}
+.entry main {
+  padding-block: 0;
+}
+.entry .head,
+.guest .head {
+  justify-content: space-between;
+}
+.entry .head .cluster {
+  gap: 12px;
+}
+.welcome {
+  display: grid;
+  grid-template-columns: 46% 54%;
+  align-items: center;
+  min-height: calc(100svh - 100px);
+  padding: 30px 0 85px;
+  gap: 0;
+}
+.welcome-copy {
+  grid-area: 1/1;
+  min-width: 0;
+  z-index: 1;
+}
+.welcome-copy h1 {
+  font-size: clamp(2.8rem, 5vw, 4.65rem);
+  font-weight: 730;
+  line-height: 1.07;
+  letter-spacing: -0.061em;
+}
+:lang(ru) .welcome-copy h1,
+:lang(en) .welcome-copy h1 {
+  font-size: clamp(2.45rem, 4.38vw, 4.05rem);
+}
+.welcome-copy h1 span {
+  color: var(--accent);
+}
+.welcome-copy p {
+  color: var(--muted);
+  max-width: 400px;
+  font-size: 1.125rem;
+  margin: 24px 0 33px;
+  text-wrap: pretty;
+  line-height: 1.55;
+}
+.actions {
+  max-width: 390px;
+  display: grid;
+  gap: 13px;
+}
+.actions button {
+  min-height: 57px;
+  font-size: 1.03rem;
+  border-radius: 17px;
+}
+.actions .primary {
+  box-shadow: 0 8px 21px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.actions .secondary {
+  border-color: color-mix(in srgb, var(--accent) 22%, white);
+  background: #ffffffa8;
+}
+.actions button:hover {
+  transform: translateY(-2px);
+}
+.try {
+  margin-top: 20px;
+  padding: 0 2px;
+  gap: 10px;
+  font-size: 0.94rem;
+}
+.try svg {
+  transition: translate 0.18s;
+}
+.try:hover svg {
+  translate: 4px 0;
+}
+.try:hover {
+  background: none;
+}
+.resumes {
+  max-width: 390px;
+  margin-top: 18px;
+}
+.villa {
+  position: relative;
+  grid-area: 1/2;
+  justify-self: center;
+  width: min(96%, 66svh);
+  isolation: isolate;
+  animation: arrive 0.62s ease-out;
+}
+.villa img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 16px #693e0e14);
+}
+.villa::before {
+  content: '';
+  position: absolute;
+  inset: 81% 6% 2% 9%;
+  border-radius: 50%;
+  z-index: -1;
+  background: #50320b39;
+  filter: blur(21px);
+}
+.glint {
+  position: absolute;
+  width: 22px;
+  height: 29px;
+  background: #d7a84c;
+  clip-path: polygon(50% 0, 61% 36%, 100% 50%, 61% 62%, 50% 100%, 39% 62%, 0 50%, 39% 36%);
+  animation: shimmer 4s ease-in-out infinite;
+}
+.g1 {
+  top: 21%;
+  left: 3%;
+}
+.g2 {
+  left: 8%;
+  top: 16%;
+  width: 12px;
+  height: 16px;
+  animation-delay: -1.5s;
+}
+.g3 {
+  top: 18%;
+  right: 6%;
+  width: 16px;
+  height: 21px;
+  animation-delay: -2.5s;
+}
+@keyframes arrive {
+  from {
+    opacity: 0.25;
+    transform: translateY(14px) scale(0.97);
+  }
+}
+@keyframes shimmer {
+  50% {
+    opacity: 0.33;
+    scale: 0.78;
+  }
+}
+@media (max-width: 990px) {
+  .welcome-copy p {
+    font-size: 1rem;
+  }
+  .actions {
+    max-width: 94%;
+  }
+}
+@media (max-width: 760px) {
+  .welcome {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin: 0 auto;
+    min-height: calc(100svh - 90px);
+    padding: 8px 0 23px;
+    text-align: center;
+    gap: clamp(17px, 3svh, 28px);
+  }
+  .welcome-copy {
+    width: 100%;
+    max-width: 395px;
+  }
+  .welcome-copy h1,
+  :lang(ru) .welcome-copy h1,
+  :lang(en) .welcome-copy h1 {
+    font-size: clamp(2rem, min(9.75vw, 5svh), 2.8rem);
+    line-height: 1.05;
+  }
+  .welcome-copy p {
+    font-size: 0.94rem;
+    margin: 15px auto 23px;
+    max-width: 330px;
+  }
+  .villa {
+    width: min(81vw, 35svh, 355px);
+  }
+  .actions {
+    margin: auto;
+    max-width: 100%;
+    gap: 12px;
+  }
+  .actions button {
+    min-height: 52px;
+    font-size: 0.98rem;
+  }
+  .try {
+    margin-top: 12px;
+  }
+  .entry .head .cluster {
+    gap: 7px;
+  }
+  .winter .welcome {
+    min-height: calc(100svh - 105px);
+  }
+}
+@media (max-height: 720px) and (max-width: 760px) {
+  .villa {
+    width: 30svh;
+  }
+  .welcome-copy p {
+    margin: 12px auto 17px;
+    font-size: 0.9rem;
+  }
+  .actions button {
+    min-height: 47px;
+  }
+  .try {
+    margin-top: 8px;
+  }
+}
