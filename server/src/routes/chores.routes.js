@@ -6,5 +6,6 @@ const router = Router()
 router.get('/', chores.list)
 router.get('/:id', validateId, chores.get)
 router.post('/', chores.create)
+router.patch('/:id', validateId, chores.update)
 
 export default router

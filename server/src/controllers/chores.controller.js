@@ -38,3 +38,15 @@ export function create(req, res) {
   if (!valid(req.body, req.home)) return res.status(400).json({ message: 'Invalid chore' })
   res.status(201).json(model.add(req.home.id, req.body))
 }
+
+export function update(req, res) {
+  const chore = model.find(req.home.id, req.id)
+  if (!chore) return missing(res)
+  const data = req.body || {}
+  const { id, homeId, ...old } = chore
+  if (!Object.keys(data).length || !valid({ ...old, ...data }, req.home)) {
+    return res.status(400).json({ message: 'Invalid changes' })
+  }
+  Object.assign(chore, data)
+  res.json(chore)
+}
