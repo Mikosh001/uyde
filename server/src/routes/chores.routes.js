@@ -5,5 +5,6 @@ import * as chores from '../controllers/chores.controller.js'
 const router = Router()
 router.get('/', chores.list)
 router.get('/:id', validateId, chores.get)
+router.post('/', chores.create)
 
 export default router

@@ -17,3 +17,24 @@ export function get(req, res) {
   if (!chore) return missing(res)
   res.json(chore)
 }
+
+const icons = ['cook','dish','clean','trash','wash','vacuum','mop','basket','plant','iron','bed','other']
+const fields = ['title','assigneeId','date','period','iconKey']
+
+function valid(data, home) {
+  if (!data) return false
+  for (const key of Object.keys(data)) {
+    if (!fields.includes(key)) return false
+  }
+  if (typeof data.title !== 'string' || !data.title.trim()) return false
+  if (!home.members.some(m => m.id === data.assigneeId)) return false
+  if (![0, 1, 2, 7].includes(data.period)) return false
+  if (!icons.includes(data.iconKey)) return false
+  if (typeof data.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data.date)) return false
+  return new Date(data.date).toJSON() === data.date + 'T00:00:00.000Z'
+}
+
+export function create(req, res) {
+  if (!valid(req.body, req.home)) return res.status(400).json({ message: 'Invalid chore' })
+  res.status(201).json(model.add(req.home.id, req.body))
+}

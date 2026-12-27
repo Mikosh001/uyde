@@ -10,3 +10,9 @@ export function list(homeId, assigneeId) {
 export function find(homeId, id) {
   return chores.find(c => c.homeId === homeId && c.id === id)
 }
+
+export function add(homeId, data) {
+  const chore = { ...data, id: nextId++, homeId }
+  chores.push(chore)
+  return chore
+}
