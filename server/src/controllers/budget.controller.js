@@ -47,3 +47,7 @@ export function deleteItem(req, res) {
   model.removeItem(item)
   res.sendStatus(204)
 }
+
+export function expenses(req, res) {
+  res.json(model.listExpenses(req.home.id))
+}

@@ -14,3 +14,9 @@ export function addItem(homeId, title) {
 export function removeItem(item) {
   items.splice(items.indexOf(item), 1)
 }
+
+export function addExpense(homeId, data) {
+  const expense = { ...data, id: nextId++, homeId, people: [...data.people] }
+  expenses.unshift(expense)
+  return expense
+}
