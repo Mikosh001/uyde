@@ -43,6 +43,13 @@ export function update(req, res) {
   const chore = model.find(req.home.id, req.id)
   if (!chore) return missing(res)
   const data = req.body || {}
+  if (data.completed === true) {
+    if (data.date !== chore.date || Object.keys(data).length !== 2) {
+      return res.status(400).json({ message: 'Check the planned date' })
+    }
+    model.complete(chore, req.home.members)
+    return res.json(chore)
+  }
   const { id, homeId, ...old } = chore
   if (!Object.keys(data).length || !valid({ ...old, ...data }, req.home)) {
     return res.status(400).json({ message: 'Invalid changes' })
