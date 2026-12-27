@@ -48,6 +48,28 @@ export function deleteItem(req, res) {
   res.sendStatus(204)
 }
 
+const positive = n => Number.isSafeInteger(n) && n > 0
+
+function valid(data, home) {
+  if (!data || Object.keys(data).length !== 5) return false
+  if (!text(data.title) || !positive(data.amount)) return false
+  const ids = home.members.map(m => m.id)
+  if (!ids.includes(data.payerId)) return false
+  if (!Array.isArray(data.people) || data.people.length === 0) return false
+  const seen = []
+  for (const id of data.people) {
+    if (!ids.includes(id) || seen.includes(id)) return false
+    seen.push(id)
+  }
+  if (typeof data.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data.date)) return false
+  return new Date(data.date).toJSON() === data.date + 'T00:00:00.000Z'
+}
+
 export function expenses(req, res) {
   res.json(model.listExpenses(req.home.id))
+}
+
+export function createExpense(req, res) {
+  if (!valid(req.body, req.home)) return bad(res)
+  res.status(201).json(model.addExpense(req.home.id, req.body))
 }
