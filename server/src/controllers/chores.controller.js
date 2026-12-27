@@ -57,3 +57,7 @@ export function update(req, res) {
   Object.assign(chore, data)
   res.json(chore)
 }
+
+export function history(req, res) {
+  res.json(model.past(req.home.id))
+}
