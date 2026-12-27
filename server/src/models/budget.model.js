@@ -10,3 +10,7 @@ export function addItem(homeId, title) {
   items.push(item)
   return item
 }
+
+export function removeItem(item) {
+  items.splice(items.indexOf(item), 1)
+}

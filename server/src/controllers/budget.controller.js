@@ -17,3 +17,26 @@ export function createItem(req, res) {
   if (duplicate(req.home, title)) return conflict(res)
   res.status(201).json(model.addItem(req.home.id, title.trim()))
 }
+
+const missing = res => res.status(404).json({ message: 'Record not found' })
+const getItem = req => model.listItems(req.home.id).find(x => x.id === req.id)
+
+export function updateItem(req, res) {
+  const item = getItem(req)
+  if (!item) return missing(res)
+  if (item.done) return conflict(res)
+  const data = req.body || {}
+  const { title, action, amount } = data
+  const count = Object.keys(data).length
+  if (text(title) && count === 1) {
+    if (duplicate(req.home, title, item.id)) return conflict(res)
+    item.title = title.trim()
+  } else if (action === 'claim' && count === 1) {
+    if (item.claimId !== null) return conflict(res)
+    item.claimId = req.user.id
+  } else if (action === 'release' && count === 1) {
+    if (item.claimId !== req.user.id) return conflict(res)
+    item.claimId = null
+  } else return bad(res)
+  res.json(item)
+}
