@@ -73,3 +73,14 @@ export function createExpense(req, res) {
   if (!valid(req.body, req.home)) return bad(res)
   res.status(201).json(model.addExpense(req.home.id, req.body))
 }
+
+const getExpense = req => model.listExpenses(req.home.id).find(x => x.id === req.id)
+
+export function updateExpense(req, res) {
+  const expense = getExpense(req)
+  if (!expense) return missing(res)
+  const { id, homeId, ...old } = expense
+  if (!Object.keys(req.body || {}).length || !valid({ ...old, ...req.body }, req.home)) return bad(res)
+  Object.assign(expense, req.body)
+  res.json(expense)
+}

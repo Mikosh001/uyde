@@ -20,3 +20,7 @@ export function addExpense(homeId, data) {
   expenses.unshift(expense)
   return expense
 }
+
+export function removeExpense(expense) {
+  expenses.splice(expenses.indexOf(expense), 1)
+}

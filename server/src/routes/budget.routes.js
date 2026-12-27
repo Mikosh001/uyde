@@ -9,5 +9,6 @@ router.patch('/items/:id', validateId, budget.updateItem)
 router.delete('/items/:id', validateId, budget.deleteItem)
 router.get('/expenses', budget.expenses)
 router.post('/expenses', budget.createExpense)
+router.patch('/expenses/:id', validateId, budget.updateExpense)
 
 export default router
