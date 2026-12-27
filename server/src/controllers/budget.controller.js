@@ -84,3 +84,10 @@ export function updateExpense(req, res) {
   Object.assign(expense, req.body)
   res.json(expense)
 }
+
+export function deleteExpense(req, res) {
+  const expense = getExpense(req)
+  if (!expense) return missing(res)
+  model.removeExpense(expense)
+  res.sendStatus(204)
+}
