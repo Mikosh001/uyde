@@ -46,3 +46,8 @@ export function update(req, res) {
   } else return res.status(400).json({ message: 'Invalid change' })
   current(req, res)
 }
+
+export function logout(req, res) {
+  model.logout(token(req))
+  res.clearCookie('uyde').sendStatus(204)
+}

@@ -41,3 +41,7 @@ export function enter(key, home, name) {
   sessions.set(token, state)
   return token
 }
+
+export function logout(key) {
+  sessions.delete(key)
+}
