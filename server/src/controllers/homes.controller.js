@@ -14,3 +14,11 @@ export function create(req, res) {
   if (!text(title) || !text(name)) return res.status(400).json({ message: 'Title and name required' })
   signIn(req, res, model.createHome(title))
 }
+
+export function join(req, res) {
+  const { name, code } = req.body || {}
+  if (!text(name) || !text(code)) return res.status(400).json({ message: 'Name and code required' })
+  const home = model.byCode(code.trim().toUpperCase())
+  if (!home) return res.status(404).json({ message: 'Home not found' })
+  signIn(req, res, home)
+}
