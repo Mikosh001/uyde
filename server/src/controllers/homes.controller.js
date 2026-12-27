@@ -22,3 +22,11 @@ export function join(req, res) {
   if (!home) return res.status(404).json({ message: 'Home not found' })
   signIn(req, res, home)
 }
+
+export function current(req, res) {
+  const homes = []
+  for (const link of req.state.links) {
+    homes.push({ id: link.home.id, title: link.home.title })
+  }
+  res.json({ ...req.home, userId: req.user.id, homes })
+}
