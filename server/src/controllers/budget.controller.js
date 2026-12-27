@@ -37,6 +37,10 @@ export function updateItem(req, res) {
   } else if (action === 'release' && count === 1) {
     if (item.claimId !== req.user.id) return conflict(res)
     item.claimId = null
+  } else if (action === 'buy' && count === 2) {
+    if (item.claimId !== req.user.id) return conflict(res)
+    if (amount !== null && !positive(amount)) return bad(res)
+    model.buy(item, req.home, req.user.id, amount)
   } else return bad(res)
   res.json(item)
 }

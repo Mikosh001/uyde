@@ -24,3 +24,14 @@ export function addExpense(homeId, data) {
 export function removeExpense(expense) {
   expenses.splice(expenses.indexOf(expense), 1)
 }
+
+export function buy(item, home, payerId, amount) {
+  if (amount !== null) {
+    addExpense(home.id, {
+      title: item.title, amount, payerId,
+      people: home.members.map(m => m.id),
+      date: new Date(Date.now() + 5 * 3600000).toISOString().slice(0, 10)
+    })
+  }
+  item.done = true
+}
