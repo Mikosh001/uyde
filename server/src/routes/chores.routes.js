@@ -1,7 +1,9 @@
 import { Router } from 'express'
+import validateId from '../middleware/validateId.js'
 import * as chores from '../controllers/chores.controller.js'
 
 const router = Router()
 router.get('/', chores.list)
+router.get('/:id', validateId, chores.get)
 
 export default router
