@@ -36,3 +36,7 @@ export function complete(chore, members) {
   start.setUTCDate(start.getUTCDate() + chore.period)
   chore.date = start.toISOString().slice(0, 10)
 }
+
+export function remove(chore) {
+  chores.splice(chores.indexOf(chore), 1)
+}

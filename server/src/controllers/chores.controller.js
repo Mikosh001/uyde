@@ -61,3 +61,10 @@ export function update(req, res) {
 export function history(req, res) {
   res.json(model.past(req.home.id))
 }
+
+export function remove(req, res) {
+  const chore = model.find(req.home.id, req.id)
+  if (!chore) return missing(res)
+  model.remove(chore)
+  res.sendStatus(204)
+}

@@ -8,5 +8,6 @@ router.get('/history', chores.history)
 router.get('/:id', validateId, chores.get)
 router.post('/', chores.create)
 router.patch('/:id', validateId, chores.update)
+router.delete('/:id', validateId, chores.remove)
 
 export default router
