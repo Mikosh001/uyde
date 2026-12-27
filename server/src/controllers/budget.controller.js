@@ -40,3 +40,10 @@ export function updateItem(req, res) {
   } else return bad(res)
   res.json(item)
 }
+
+export function deleteItem(req, res) {
+  const item = getItem(req)
+  if (!item) return missing(res)
+  model.removeItem(item)
+  res.sendStatus(204)
+}

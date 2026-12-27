@@ -6,5 +6,6 @@ const router = Router()
 router.get('/items', budget.items)
 router.post('/items', budget.createItem)
 router.patch('/items/:id', validateId, budget.updateItem)
+router.delete('/items/:id', validateId, budget.deleteItem)
 
 export default router
