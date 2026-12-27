@@ -30,3 +30,19 @@ export function current(req, res) {
   }
   res.json({ ...req.home, userId: req.user.id, homes })
 }
+
+export function update(req, res) {
+  const data = req.body || {}
+  if (Object.keys(data).length !== 1) return res.status(400).json({ message: 'One change required' })
+  if (text(data.title)) req.home.title = data.title.trim()
+  else if (text(data.name)) req.user.name = data.name.trim()
+  else if (text(data.addMember)) model.addMember(req.home, data.addMember)
+  else if (Number.isSafeInteger(data.homeId) && data.homeId > 0) {
+    const link = req.state.links.find(x => x.home.id === data.homeId)
+    if (!link) return res.status(404).json({ message: 'Home not found' })
+    req.state.current = link
+    req.home = link.home
+    req.user = link.user
+  } else return res.status(400).json({ message: 'Invalid change' })
+  current(req, res)
+}
