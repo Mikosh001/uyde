@@ -3,7 +3,7 @@ import { positiveInteger } from '../middleware/validateId.js'
 
 const missing = res => res.status(404).json({ message: 'Chore not found' })
 
-export function list(req, res) {
+export async function list(req, res) {
   const { page, limit, assigneeId } = req.query
   const pageNumber = positiveInteger(page ?? '1')
   const pageSize = positiveInteger(limit ?? '10')
@@ -14,20 +14,13 @@ export function list(req, res) {
   const assignee = assigneeId === undefined ? undefined : positiveInteger(assigneeId)
   if (assignee === null) return res.status(400).json({ message: 'Invalid assignee' })
 
-  const chores = model.list(req.home.id, assignee)
-  if (page === undefined && limit === undefined) return res.json(chores)
-
-  const start = (pageNumber - 1) * pageSize
-  res.json({
-    data: chores.slice(start, start + pageSize),
-    page: pageNumber,
-    limit: pageSize,
-    total: chores.length
-  })
+  const paged = page !== undefined || limit !== undefined
+  const result = await model.list(req.home.id, assignee, pageNumber, paged ? pageSize : null)
+  res.json(paged ? result : result.data)
 }
 
-export function get(req, res) {
-  const chore = model.find(req.home.id, req.id)
+export async function get(req, res) {
+  const chore = await model.find(req.home.id, req.id)
   if (!chore) return missing(res)
   res.json(chore)
 }
@@ -35,50 +28,52 @@ export function get(req, res) {
 const icons = ['cook','dish','clean','trash','wash','vacuum','mop','basket','plant','iron','bed','other']
 const fields = ['title','assigneeId','date','period','iconKey']
 
-function valid(data, home) {
-  if (!data) return false
-  for (const key of Object.keys(data)) {
-    if (!fields.includes(key)) return false
+function valid(data, home, partial = false) {
+  if (!data || !Object.keys(data).length) return false
+  if (Object.keys(data).some(key => !fields.includes(key))) return false
+  if ((!partial || 'title' in data) && (typeof data.title !== 'string' || !data.title.trim())) {
+    return false
   }
-  if (typeof data.title !== 'string' || !data.title.trim()) return false
-  if (!home.members.some(m => m.id === data.assigneeId)) return false
-  if (![0, 1, 2, 7].includes(data.period)) return false
-  if (!icons.includes(data.iconKey)) return false
-  if (typeof data.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data.date)) return false
-  return new Date(data.date).toJSON() === data.date + 'T00:00:00.000Z'
+  if ((!partial || 'assigneeId' in data) && !home.members.some(m => m.id === data.assigneeId)) {
+    return false
+  }
+  if ((!partial || 'period' in data) && ![0, 1, 2, 7].includes(data.period)) return false
+  if ((!partial || 'iconKey' in data) && !icons.includes(data.iconKey)) return false
+  if (!partial || 'date' in data) {
+    if (typeof data.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data.date)) return false
+    if (new Date(data.date).toJSON() !== data.date + 'T00:00:00.000Z') return false
+  }
+  return true
 }
 
-export function create(req, res) {
+export async function create(req, res) {
   if (!valid(req.body, req.home)) return res.status(400).json({ message: 'Invalid chore' })
-  res.status(201).json(model.add(req.home.id, req.body))
+  const chore = await model.add(req.home.id, req.body)
+  res.location('/api/chores/' + chore.id).status(201).json(chore)
 }
 
-export function update(req, res) {
-  const chore = model.find(req.home.id, req.id)
-  if (!chore) return missing(res)
+export async function update(req, res) {
   const data = req.body || {}
+  let chore
   if (data.completed === true) {
-    if (data.date !== chore.date || Object.keys(data).length !== 2) {
+    if (typeof data.date !== 'string' || Object.keys(data).length !== 2) {
       return res.status(400).json({ message: 'Check the planned date' })
     }
-    model.complete(chore, req.home.members)
-    return res.json(chore)
+    chore = await model.complete(req.home.id, req.id, data.date)
+    if (chore === false) return res.status(400).json({ message: 'Check the planned date' })
+  } else {
+    if (!valid(data, req.home, true)) return res.status(400).json({ message: 'Invalid changes' })
+    chore = await model.update(req.home.id, req.id, data)
   }
-  const { id, homeId, ...old } = chore
-  if (!Object.keys(data).length || !valid({ ...old, ...data }, req.home)) {
-    return res.status(400).json({ message: 'Invalid changes' })
-  }
-  Object.assign(chore, data)
+  if (!chore) return missing(res)
   res.json(chore)
 }
 
-export function history(req, res) {
-  res.json(model.past(req.home.id))
+export async function history(req, res) {
+  res.json(await model.past(req.home.id))
 }
 
-export function remove(req, res) {
-  const chore = model.find(req.home.id, req.id)
-  if (!chore) return missing(res)
-  model.remove(chore)
+export async function remove(req, res) {
+  if (!await model.remove(req.home.id, req.id)) return missing(res)
   res.sendStatus(204)
 }
