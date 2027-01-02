@@ -10,7 +10,7 @@
 <p align="center">ÜYDE бір үйде тұратын адамдарға үй жұмысын кезектесіп істеуге, ортақ тізіммен сауда жасауға және өзара есеп жүргізуге көмектеседі.</p>
 
 <p align="center">
-  <a href="https://uyde-home.onrender.com"><img src="docs/assets/demo-kk.png" height="44" alt="Демоны ашу"></a>
+  <a href="http://localhost:3000"><img src="docs/assets/demo-kk.png" height="44" alt="Демоны ашу"></a>
 </p>
 
 <p align="center">
@@ -19,7 +19,7 @@
 
 **Екі адаммен байқап көріңіз.** Үй құрып, **Үй** бөлімінен шақыру кодын көшіріңіз. Демоны браузердің жеке терезесінде ашып, сол кодпен басқа атпен қосылыңыз. Бір терезеде міндет қосып, екіншісінде **Кезек** бөліміне қайта кіріңіз.
 
-> Үйлер, сессиялар мен сатып алулар сервер жадында сақталады. Сервер қайта қосылғанда немесе жаңа нұсқа жарияланғанда олар өшеді. Ашық демода сынақ деректерін қолданыңыз.
+> Үй, сессия және сатып алу деректері PostgreSQL базасында сақталады. Дайын үйге кіру коды — `ASTANA24`.
 
 <a name="inside"></a>
 
@@ -31,7 +31,7 @@
     <td width="50%" valign="top"><a href="docs/assets/chores.png"><img src="docs/assets/chores.png" width="100%" alt="Міндеттер · кесте мен кезек"></a><br><strong>Міндеттер · кесте мен кезек</strong></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><a href="docs/assets/shopping.png"><img src="docs/assets/shopping.png" width="100%" alt="Дүкен · төрт зат қалды"></a><br><strong>Дүкен · төрт зат қалды</strong></td>
+    <td width="50%" valign="top"><a href="docs/assets/shopping.png"><img src="docs/assets/shopping.png" width="100%" alt="Сатып алу · ортақ тізім"></a><br><strong>Сатып алу · ортақ тізім</strong></td>
     <td width="50%" valign="top"><a href="docs/assets/expenses.png"><img src="docs/assets/expenses.png" width="100%" alt="Шығын · кім кімге қанша қарыз"></a><br><strong>Шығын · кім кімге қанша қарыз</strong></td>
   </tr>
   <tr>
@@ -39,6 +39,8 @@
     <td width="50%" valign="top"><a href="docs/assets/holiday.png"><img src="docs/assets/holiday.png" width="100%" alt="Қысқы режим · қар мен шамдар"></a><br><strong>Қысқы режим · қар мен шамдар</strong></td>
   </tr>
 </table>
+
+Басты бетте кезек пен Астананың ауа райы көрсетіледі. Міндеттер әр бетте бесеуден шығады. **Менің кезегім** сүзгісін қолданыңыз немесе міндетті ID арқылы табыңыз.
 
 <a name="features"></a>
 
@@ -58,142 +60,54 @@
 | --- | --- |
 | Клиент | HTML, CSS, JavaScript, Fetch API |
 | Графика | Onest, PNG, SVG, Canvas 2D |
-| Сервер | Node.js 22.17.0, Express 5.3.0, ES modules |
-| Сақтау | Жедел жадтағы массивтер мен сессияларға арналған Map |
-| Хостинг | [Render](https://uyde-home.onrender.com) · `main` |
+| Сервер | Node.js 22.17+, Express 5.3.0, ES modules |
+| Сақтау | PostgreSQL 18 · сегіз кесте · ортақ `pg` пулы |
 
 <a name="architecture"></a>
 
-## Архитектура
+## Деректер мен архитектура
 
-![GET /api/chores/1 · Browser → Express → Router → Controller ↔ Model](docs/assets/request.png)
+Браузер `uyde` cookie файлын жібереді. Express белсенді үйді тексеріп, сұрауды контроллерге өткізеді. Модель параметрленген SQL сұрауларын орындайды және орындаушының атын мүшелер кестесінен алады. Ауа райы сервисі [Open-Meteo](https://open-meteo.com/) жауабын бес секундқа дейін күтеді.
 
-1. Клиент `GET /api/chores/1` сұрауын сессия cookie мәнімен жібереді. [app.js](server/src/app.js) журнал жүргізуді іске қосып, JSON мен статикалық файлдарды өңдеу қабаттарынан кейін үй мүшесін тексереді.
-2. [Router](server/src/routes/chores.routes.js) `/:id` жолын табады. [validateId](server/src/middleware/validateId.js) мәнді оң бүтін санға айналдырады немесе `400` қайтарады.
-3. [Контроллер](server/src/controllers/chores.controller.js) `find(req.home.id, req.id)` функциясын шақырады. [Модель](server/src/models/chore.model.js) массивтен екі ID бойынша іздейді. Контроллер міндетті `200` кодымен немесе қате хабарын `404` кодымен жібереді.
-4. Жауап жіберілгенде журналға әдіс, URL, статус және миллисекундпен өлшенген уақыт жазылады. Соңғы өңдеуші ішкі қатенің техникалық мәліметтерін клиентке шығармайды.
+![Дерекқор · ÜYDE](docs/assets/household-er.png)
 
 <a name="start"></a>
 
 ## Іске қосу
 
-**Node.js 22.17.0** және npm арқылы тексерілді. Терминалда мына командаларды орындаңыз.
+Алдымен [серверді орнату нұсқаулығын](server/README.md#run-locally) оқыңыз. Бос UTF-8 базасын құрып, [кестелер сызбасын](server/db/schema.sql) және [бастапқы деректерді](server/db/seed.sql) бір рет жүктеңіз. [Үлгіге](server/.env.example) сүйеніп, `server/.env` файлын баптаңыз.
 
 ```sh
-git clone https://github.com/Mikosh001/uyde.git
-cd uyde/server
+cd server
 npm ci
 npm run dev
 ```
 
-Браузерде [localhost:3000](http://localhost:3000) ашыңыз. Репозиторий бұрын жүктелсе, `server/` бумасына өтіп, соңғы екі команданы орындаңыз. Файл өзгергенде сервер қайта қосылмасын десеңіз, `npm start` қолданыңыз. Портты өзгерту үшін іске қосар алдында PowerShell ішінде `$env:PORT = "4000"` деп жазыңыз.
-
-Express бір порттан `client/` бетін де, `/api` сұрауларын да өңдейді. Сайтты жоғарыдағы HTTP мекенжайы арқылы ашыңыз. `index.html` файлын тікелей ашсаңыз, сервермен байланыс орнамайды.
-
-> **Деректер** — Үйлер, сессиялар мен сатып алулар сервер жадында сақталады. Сервер қайта қосылғанда немесе жаңа нұсқа жарияланғанда олар өшеді. Ашық демода сынақ деректерін қолданыңыз.
+[localhost:3000](http://localhost:3000) бетін ашып, `ASTANA24` немесе `CAMPUS25` үйіне қосылыңыз. Express серверін қайта іске қосып, сессия мен деректердің сақталғанын тексеру үшін бетті жаңартыңыз.
 
 <a name="test"></a>
 
 ## Тексеру
 
-Оқшау серверде 46 HTTP тексерісі өтті. Басқа үйдегі жазбаға қол жеткізу, бір затты екі адамның белгілеуі және сатып алуды қайталау тексерілді. Қате өңдеушіге бөлек сынақта жасанды қате беріп, `500` жауабын тексердік. Үш бөлек браузер сессиясында үйге қосылудан шығынды бөлуге дейінгі әрекеттер жергілікті серверде де, Render-де де өтті. Сынақтар бөлек құралмен орындалды. Төмендегі екі қатені көру үшін жаңа үйдегі **Кезек** бөлімінде ID бойынша `abc` және `999999` деп іздеңіз.
-
-<table>
-  <tr>
-    <td width="50%" valign="top"><a href="docs/assets/error400.png"><img src="docs/assets/error400.png" width="100%" alt="400 · ID форматы қате"></a><br><strong>400 · ID форматы қате</strong></td>
-    <td width="50%" valign="top"><a href="docs/assets/error404.png"><img src="docs/assets/error404.png" width="100%" alt="404 · міндет табылмады"></a><br><strong>404 · міндет табылмады</strong></td>
-  </tr>
-</table>
+2027 жылғы 2 қаңтарда `36ea99e` нұсқасы бос PostgreSQL 18.1 базасында Newman 6.2.3 арқылы тексерілді. 22 маршрут бойынша 50 сұрау мен 90 тексеріс 3,369 секундта қатесіз аяқталды. Күтілген `400`, `401`, `404` және `409` жауаптары да тексерілді.
 
 <a name="api"></a>
 
 ## REST API
 
-Алдымен үй құрыңыз немесе код арқылы қосылыңыз. Браузер `uyde` сессиясын cookie файлында сақтайды. curl қолдансаңыз, cookie мәнін `-c` арқылы сақтап, `-b` арқылы жіберіңіз. Сүзгі URL ішінде беріледі. Сұрау денесінің форматы — `application/json`.
-
-| Әдіс | Жол | Дене немесе параметр | Сәтті жауап | Қателер |
-| --- | --- | --- | --- | --- |
-| `POST` | `/api/homes` | `title`, `name` | `201` | 400 |
-| `POST` | `/api/homes/join` | `code`, `name` | `201` | 400, 404 |
-| `GET` | `/api/homes/current` | — | `200` | 401 |
-| `PATCH` | `/api/homes/current` | Бір өріс `title`, `name`, `addMember`, `homeId` | `200` | 400, 401, 404 |
-| `DELETE` | `/api/session` | — | `204` | — |
-| `GET` | `/api/chores` | Міндетті емес `?assigneeId=1` | `200` | 400, 401 |
-| `GET` | `/api/chores/history` | — | `200` | 401 |
-| `GET` | `/api/chores/:id` | — | `200` | 400, 401, 404 |
-| `POST` | `/api/chores` | `title`, `assigneeId`, `date`, `period`, `iconKey` | `201` | 400, 401 |
-| `PATCH` | `/api/chores/:id` | Өзгерген өрістер немесе `completed: true` + `date` | `200` | 400, 401, 404 |
-| `DELETE` | `/api/chores/:id` | — | `204` | 400, 401, 404 |
-| `GET` | `/api/items` | — | `200` | 401 |
-| `POST` | `/api/items` | `title` | `201` | 400, 401, 409 |
-| `PATCH` | `/api/items/:id` | `title` немесе `action` (`claim`, `release`, `buy` + `amount`) | `200` | 400, 401, 404, 409 |
-| `DELETE` | `/api/items/:id` | — | `204` | 400, 401, 404 |
-| `GET` | `/api/expenses` | — | `200` | 401 |
-| `POST` | `/api/expenses` | `title`, `amount`, `payerId`, `people`, `date` | `201` | 400, 401 |
-| `PATCH` | `/api/expenses/:id` | Өзгерген өрістер | `200` | 400, 401, 404 |
-| `DELETE` | `/api/expenses/:id` | — | `204` | 400, 401, 404 |
-
-- `:id` оң бүтін сан болуы керек. ID форматы қате болса `400`, белсенді үйде ондай жазба болмаса `404` қайтады. Қорғалған жолдарға сессиясыз кірсеңіз `401` шығады.
-- Күнді `YYYY-MM-DD` форматында беріңіз. Бір реттік міндетке `period` мәні `0`, қайталанатын міндетке `1`, `2` немесе `7` күн қойылады. Орындалғанын белгілеу үшін жоспарланған күнін дәл жіберіңіз.
-- Соманы теңгемен оң бүтін сан түрінде жазыңыз. `people` ішінде бір адамды екі рет көрсетпеңіз. Затты сатып алмас бұрын оны өз атыңызға белгілеңіз. Шығын қоспау үшін `amount: null` жіберіңіз. Тізімдегі затты қайталау немесе басқа адам алған затты өзіңізге белгілеу `409` қайтарады.
-- `204` жауабының денесі бос. JSON қатесіне `400`, белгісіз жолға `404`, ал сервердегі күтпеген қатеге қысқа JSON хабарымен `500` қайтады.
-
-**`iconKey`** — `cook`, `dish`, `clean`, `trash`, `wash`, `vacuum`, `mop`, `basket`, `plant`, `iron`, `bed`, `other`.
+[22 маршрут, сұрау өрістері және жауап кодтары](server/README.md#api) · [Newman командасы мен нәтижелері](server/README.md#postman-and-newman) · [Postman жинағы](server/postman/Uyde.postman_collection.json)
 
 <a name="examples"></a>
 
 ## Мысалдар
 
-Жергілікті серверді жаңадан іске қосып, екінші терминалда Git Bash немесе Bash ашыңыз. Жаңа жазбалар қосылған сайын ID өсіп отырады.
+Үйге кіргеннен кейін сұрауларды жіберіңіз. Бастапқы `ASTANA24` үйінде 6 міндет бар. Екінші бетте бір міндет шығады. ID арқылы сұрағанда орындаушының аты `assigneeName` өрісінде беріледі.
 
-### 1. Үй құру
-
-```sh
-base=http://localhost:3000/api
-jar=$(mktemp)
-curl -sS -w '\n' -c "$jar" -H 'Content-Type: application/json' -d '{"title":"Flat 24","name":"Ari"}' "$base/homes"
+```http
+GET /api/chores?page=2&limit=5
+GET /api/chores/1
+GET /api/weather/astana
 ```
-
-**201 Created**
-
-```json
-{"id":1}
-```
-
-### 2. Қайталанатын міндет қосу
-
-```sh
-curl -sS -w '\n' -b "$jar" -H 'Content-Type: application/json' -d '{"title":"Cook dinner","assigneeId":1,"date":"2026-12-27","period":1,"iconKey":"cook"}' "$base/chores"
-```
-
-**201 Created**
-
-```json
-{
-  "title": "Cook dinner",
-  "assigneeId": 1,
-  "date": "2026-12-27",
-  "period": 1,
-  "iconKey": "cook",
-  "id": 1,
-  "homeId": 1
-}
-```
-
-### 3. Сүзгіні және екі қатені тексеріп, жүйеден шығу
-
-```sh
-curl -sS -w '\n' -b "$jar" "$base/chores?assigneeId=1"
-curl -sS -i -w '\n' -b "$jar" "$base/chores/abc"
-curl -sS -i -w '\n' -b "$jar" "$base/chores/999999"
-curl -sS -i -w '\n' -X DELETE -b "$jar" "$base/session"
-rm -f "$jar"
-```
-
-| Енгізілген мән | HTTP | JSON |
-| --- | --- | --- |
-| `abc` | 400 | `{"message":"ID must be a positive integer"}` |
-| `999999` | 404 | `{"message":"Chore not found"}` |
 
 <a name="layout"></a>
 
@@ -206,6 +120,8 @@ rm -f "$jar"
 | `client/css/` | Бет құрылымы, батырмалар мен қысқы безендіру |
 | `client/js/` | Беттер, күй, аудармалар мен fetch сұраулары |
 | `server/` | npm командалары, тәуелділік нұсқалары және API нұсқаулығы |
+| `server/db/` | Кестелер сызбасы мен бастапқы деректер |
+| `server/postman/` | API сұраулары мен тексерістері |
 | `server/src/` | `app.js` Express қолданбасын құрып, экспорттайды. `server.js` портты таңдап, серверді іске қосады. |
 | `server/src/routes/` | HTTP әдісі мен жолын тиісті функцияға бағыттайды |
 | `server/src/controllers/` | Операцияны тексеріп, HTTP жауабын жібереді |
@@ -217,11 +133,11 @@ rm -f "$jar"
 
 ## Команда
 
-| Аты-жөні | GitHub | Жауапкершілігі |
+| Аты-жөні | GitHub | Тексерген бөліктері |
 | --- | --- | --- |
-| Beimzhan Otegen | [@PactusOs](https://github.com/PactusOs) | **Топ жетекшісі.** Express баптауы, сұраулар журналы, қателер, шақыру коды, сессиялар мен маршруттарды біріктіру. |
-| Meiirbek Berdibek | [@Mikosh001](https://github.com/Mikosh001) | Интерфейс, аударма, fetch, ID тексеру, міндеттерді басқару, сүзгі, тарих және кезек ауыстыру. |
-| Aslan Sabyr | [@Asikxz008](https://github.com/Asikxz008) | Сатып алу тізімі, затты өзіне белгілеу және босату, сатып алуды тіркеу мен ортақ шығындарды басқару. |
+| Beimzhan Otegen | [@PactusOs](https://github.com/PactusOs) | Дерекқор сызбасы, бастапқы деректер, қосылым пулы, үй сессиялары және Express интеграциясы. |
+| Meiirbek Berdibek | [@Mikosh001](https://github.com/Mikosh001) | Міндеттер сұраулары, беттеу, тарих, ауа райы және үш тілдегі клиент. |
+| Aslan Sabyr | [@Asikxz008](https://github.com/Asikxz008) | Сатып алу, төлем транзакциялары, чекке қатысушылар, Postman және сервер нұсқаулығы. |
 
 ---
 
