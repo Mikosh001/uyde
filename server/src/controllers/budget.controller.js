@@ -4,7 +4,7 @@ const bad = res => res.status(400).json({ message: 'Invalid data' })
 const conflict = res => res.status(409).json({ message: 'Item unavailable' })
 const missing = res => res.status(404).json({ message: 'Record not found' })
 const text = s => typeof s === 'string' && s.trim()
-const positive = n => Number.isSafeInteger(n) && n > 0
+const positive = n => Number.isSafeInteger(n) && n > 0 && n <= 2147483647
 
 export async function items(req, res) {
   res.json(await model.listItems(req.home.id))
@@ -43,7 +43,6 @@ export async function updateItem(req, res) {
   }
   if (item === false) return conflict(res)
   if (!item) return missing(res)
-  if (buy) model.buy(item, req.home, req.user.id, amount)
   res.json(item)
 }
 
@@ -67,29 +66,28 @@ function valid(data, home) {
   return new Date(data.date).toJSON() === data.date + 'T00:00:00.000Z'
 }
 
-export function expenses(req, res) {
-  res.json(model.listExpenses(req.home.id))
+export async function expenses(req, res) {
+  res.json(await model.listExpenses(req.home.id))
 }
 
-export function createExpense(req, res) {
+export async function createExpense(req, res) {
   if (!valid(req.body, req.home)) return bad(res)
-  res.status(201).json(model.addExpense(req.home.id, req.body))
+  const expense = await model.addExpense(req.home.id, req.body)
+  res.status(201).json(expense)
 }
 
-const getExpense = req => model.listExpenses(req.home.id).find(x => x.id === req.id)
-
-export function updateExpense(req, res) {
-  const expense = getExpense(req)
+export async function updateExpense(req, res) {
+  const [expense] = await model.listExpenses(req.home.id, req.id)
   if (!expense) return missing(res)
   const { id, homeId, ...old } = expense
-  if (!Object.keys(req.body || {}).length || !valid({ ...old, ...req.body }, req.home)) return bad(res)
-  Object.assign(expense, req.body)
-  res.json(expense)
+  const data = { ...old, ...req.body }
+  if (!Object.keys(req.body || {}).length || !valid(data, req.home)) return bad(res)
+  const saved = await model.updateExpense(homeId, id, data)
+  if (!saved) return missing(res)
+  res.json(saved)
 }
 
-export function deleteExpense(req, res) {
-  const expense = getExpense(req)
-  if (!expense) return missing(res)
-  model.removeExpense(expense)
+export async function deleteExpense(req, res) {
+  if (!await model.removeExpense(req.home.id, req.id)) return missing(res)
   res.sendStatus(204)
 }
