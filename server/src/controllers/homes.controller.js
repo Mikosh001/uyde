@@ -2,52 +2,53 @@ import * as model from '../models/home.model.js'
 import { token } from '../middleware/member.js'
 
 const text = value => typeof value === 'string' && value.trim().length > 0
+const missing = res => res.status(404).json({ message: 'Home not found' })
 
-function signIn(req, res, home) {
-  const key = model.enter(token(req), home, req.body.name)
-  res.cookie('uyde', key, { httpOnly: true, sameSite: 'lax' })
-  res.status(201).json({ id: home.id })
+function signIn(res, result) {
+  res.cookie('uyde', result.token, { httpOnly: true, sameSite: 'lax' })
+  res.location('/api/homes/current').status(201).json({ id: result.id })
 }
 
-export function create(req, res) {
+export async function create(req, res) {
   const { title, name } = req.body || {}
   if (!text(title) || !text(name)) return res.status(400).json({ message: 'Title and name required' })
-  signIn(req, res, model.createHome(title))
+  const result = await model.enter({ oldToken: token(req), title: title.trim(), name: name.trim() })
+  signIn(res, result)
 }
 
-export function join(req, res) {
+export async function join(req, res) {
   const { name, code } = req.body || {}
   if (!text(name) || !text(code)) return res.status(400).json({ message: 'Name and code required' })
-  const home = model.byCode(code.trim().toUpperCase())
-  if (!home) return res.status(404).json({ message: 'Home not found' })
-  signIn(req, res, home)
+  const result = await model.enter({
+    oldToken: token(req),
+    name: name.trim(),
+    code: code.trim().toUpperCase()
+  })
+  if (!result) return missing(res)
+  signIn(res, result)
 }
 
 export function current(req, res) {
-  const homes = []
-  for (const link of req.state.links) {
-    homes.push({ id: link.home.id, title: link.home.title })
-  }
-  res.json({ ...req.home, userId: req.user.id, homes })
+  res.json(req.home)
 }
 
-export function update(req, res) {
+export async function update(req, res) {
   const data = req.body || {}
   if (Object.keys(data).length !== 1) return res.status(400).json({ message: 'One change required' })
-  if (text(data.title)) req.home.title = data.title.trim()
-  else if (text(data.name)) req.user.name = data.name.trim()
-  else if (text(data.addMember)) model.addMember(req.home, data.addMember)
+
+  if (text(data.title)) await model.renameHome(req.home.id, data.title.trim())
+  else if (text(data.name)) await model.renameMember(req.home.userId, data.name.trim())
+  else if (text(data.addMember)) await model.addMember(req.home.id, data.addMember.trim())
   else if (Number.isSafeInteger(data.homeId) && data.homeId > 0) {
-    const link = req.state.links.find(x => x.home.id === data.homeId)
-    if (!link) return res.status(404).json({ message: 'Home not found' })
-    req.state.current = link
-    req.home = link.home
-    req.user = link.user
+    if (!await model.switchHome(req.token, data.homeId)) return missing(res)
   } else return res.status(400).json({ message: 'Invalid change' })
-  current(req, res)
+
+  const home = await model.session(req.token)
+  if (!home) return res.status(401).json({ message: 'Sign in first' })
+  res.json(home)
 }
 
-export function logout(req, res) {
-  model.logout(token(req))
+export async function logout(req, res) {
+  await model.logout(req.token)
   res.clearCookie('uyde').sendStatus(204)
 }
