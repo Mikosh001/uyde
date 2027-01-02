@@ -10,7 +10,7 @@
 <p align="center">ÜYDE помогает соседям по квартире распределять домашние дела, вести общий список покупок и видеть, кто кому сколько должен.</p>
 
 <p align="center">
-  <a href="https://uyde-home.onrender.com"><img src="docs/assets/demo-ru.png" height="44" alt="Открыть демо"></a>
+  <a href="http://localhost:3000"><img src="docs/assets/demo-ru.png" height="44" alt="Открыть демо"></a>
 </p>
 
 <p align="center">
@@ -19,7 +19,7 @@
 
 **Попробуйте вдвоём.** Создайте дом и скопируйте код приглашения в разделе **Дом**. Откройте демо в приватном окне, введите код и другое имя. Добавьте дело в первом окне и заново откройте раздел **Задачи** во втором.
 
-> Дома, сессии и покупки хранятся в памяти сервера. При перезапуске или новом развёртывании они исчезают. В публичном демо используйте вымышленные данные.
+> Данные домов, сессий и покупок сохраняются в PostgreSQL. Код для входа в демонстрационный дом — `ASTANA24`.
 
 <a name="inside"></a>
 
@@ -31,7 +31,7 @@
     <td width="50%" valign="top"><a href="docs/assets/chores.png"><img src="docs/assets/chores.png" width="100%" alt="Задачи · график и очерёдность"></a><br><strong>Задачи · график и очерёдность</strong></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><a href="docs/assets/shopping.png"><img src="docs/assets/shopping.png" width="100%" alt="Покупки · осталось четыре позиции"></a><br><strong>Покупки · осталось четыре позиции</strong></td>
+    <td width="50%" valign="top"><a href="docs/assets/shopping.png"><img src="docs/assets/shopping.png" width="100%" alt="Покупки · общий список"></a><br><strong>Покупки · общий список</strong></td>
     <td width="50%" valign="top"><a href="docs/assets/expenses.png"><img src="docs/assets/expenses.png" width="100%" alt="Расходы · кто кому должен"></a><br><strong>Расходы · кто кому должен</strong></td>
   </tr>
   <tr>
@@ -39,6 +39,8 @@
     <td width="50%" valign="top"><a href="docs/assets/holiday.png"><img src="docs/assets/holiday.png" width="100%" alt="Зимняя тема · снег и огни"></a><br><strong>Зимняя тема · снег и огни</strong></td>
   </tr>
 </table>
+
+На главной странице видны текущий дежурный и погода в Астане. Задачи выводятся по пять на странице. Фильтр **Мои** показывает ваши задачи. Задачу также можно найти по ID.
 
 <a name="features"></a>
 
@@ -58,142 +60,54 @@
 | --- | --- |
 | Клиент | HTML, CSS, JavaScript, Fetch API |
 | Графика | Onest, PNG, SVG, Canvas 2D |
-| Сервер | Node.js 22.17.0, Express 5.3.0, ES modules |
-| Хранение | Массивы в памяти и Map для сессий |
-| Хостинг | [Render](https://uyde-home.onrender.com) · `main` |
+| Сервер | Node.js 22.17+, Express 5.3.0, ES modules |
+| Хранение | PostgreSQL 18 · восемь таблиц · общий пул `pg` |
 
 <a name="architecture"></a>
 
-## Архитектура
+## Данные и архитектура
 
-![GET /api/chores/1 · Browser → Express → Router → Controller ↔ Model](docs/assets/request.png)
+Браузер передаёт cookie `uyde`. Express проверяет активный дом и передаёт запрос контроллеру. Модель выполняет параметризованные SQL-запросы и получает имя исполнителя из таблицы жильцов. Сервис погоды ждёт ответа [Open-Meteo](https://open-meteo.com/) до пяти секунд.
 
-1. Клиент отправляет `GET /api/chores/1` с cookie сессии. [app.js](server/src/app.js) включает журнал, разбирает JSON, проверяет статические файлы и определяет участника дома.
-2. [Маршрутизатор](server/src/routes/chores.routes.js) выбирает `/:id`. [validateId](server/src/middleware/validateId.js) преобразует значение в положительное целое число или возвращает `400`.
-3. [Контроллер](server/src/controllers/chores.controller.js) вызывает `find(req.home.id, req.id)`. [Модель](server/src/models/chore.model.js) ищет запись по двум ID. Контроллер отправляет задачу с кодом `200` или сообщение с кодом `404`.
-4. После отправки ответа журнал фиксирует метод, URL, статус и время в миллисекундах. Последний обработчик скрывает стек вызовов при внутренних ошибках.
+![База данных · ÜYDE](docs/assets/household-er.png)
 
 <a name="start"></a>
 
-## Быстрый старт
+## Запуск
 
-Проверено с **Node.js 22.17.0** и npm. Выполните команды в терминале.
+Начните с [инструкции по настройке сервера](server/README.md#run-locally). Создайте пустую базу UTF-8, один раз загрузите [схему](server/db/schema.sql) и [начальные данные](server/db/seed.sql). Настройте `server/.env` по [образцу](server/.env.example).
 
 ```sh
-git clone https://github.com/Mikosh001/uyde.git
-cd uyde/server
+cd server
 npm ci
 npm run dev
 ```
 
-Откройте [localhost:3000](http://localhost:3000). Если репозиторий уже скачан, перейдите в `server/` и выполните последние две команды. Для запуска без отслеживания файлов используйте `npm start`. Чтобы сменить порт, перед запуском в PowerShell выполните `$env:PORT = "4000"`.
-
-Express обслуживает `client/` и `/api` на одном порту. Открывайте сайт по HTTP. Если открыть `index.html` как файл, браузер не подключится к серверу.
-
-> **Хранение данных** — Дома, сессии и покупки хранятся в памяти сервера. При перезапуске или новом развёртывании они исчезают. В публичном демо используйте вымышленные данные.
+Откройте [localhost:3000](http://localhost:3000) и войдите в дом `ASTANA24` или `CAMPUS25`. Перезапустите Express и обновите страницу, чтобы проверить сохранение сессии и записей.
 
 <a name="test"></a>
 
 ## Проверка
 
-На изолированном сервере прошли 46 HTTP-проверок, включая доступ к данным другого дома, конфликт за одну позицию и повторную покупку. Отдельно передали исключение обработчику и проверили ответ `500`. Три независимых сеанса браузера прошли сценарий от создания дома до разделения расходов локально и на Render. Проверки запускались внешним инструментом. Для воспроизведения ошибок откройте **Задачи** в новом доме и по очереди найдите по ID `abc` и `999999`.
-
-<table>
-  <tr>
-    <td width="50%" valign="top"><a href="docs/assets/error400.png"><img src="docs/assets/error400.png" width="100%" alt="400 · неверный формат ID"></a><br><strong>400 · неверный формат ID</strong></td>
-    <td width="50%" valign="top"><a href="docs/assets/error404.png"><img src="docs/assets/error404.png" width="100%" alt="404 · задача не найдена"></a><br><strong>404 · задача не найдена</strong></td>
-  </tr>
-</table>
+2 января 2027 года Newman 6.2.3 проверил версию `36ea99e` на чистой базе PostgreSQL 18.1. Для 22 маршрутов выполнены 50 запросов и 90 проверок за 3,369 секунды без ошибок. Проверены и ожидаемые ответы `400`, `401`, `404` и `409`.
 
 <a name="api"></a>
 
 ## REST API
 
-Сначала создайте дом или присоединитесь по коду. Браузер сохраняет сессию в cookie `uyde`. В curl сохраните cookie с помощью `-c` и передавайте через `-b`. Фильтр указывается в URL. Тело запроса отправляйте в формате `application/json`.
-
-| Метод | Путь | Тело или параметр | Успех | Ошибки |
-| --- | --- | --- | --- | --- |
-| `POST` | `/api/homes` | `title`, `name` | `201` | 400 |
-| `POST` | `/api/homes/join` | `code`, `name` | `201` | 400, 404 |
-| `GET` | `/api/homes/current` | — | `200` | 401 |
-| `PATCH` | `/api/homes/current` | Одно поле `title`, `name`, `addMember`, `homeId` | `200` | 400, 401, 404 |
-| `DELETE` | `/api/session` | — | `204` | — |
-| `GET` | `/api/chores` | По желанию `?assigneeId=1` | `200` | 400, 401 |
-| `GET` | `/api/chores/history` | — | `200` | 401 |
-| `GET` | `/api/chores/:id` | — | `200` | 400, 401, 404 |
-| `POST` | `/api/chores` | `title`, `assigneeId`, `date`, `period`, `iconKey` | `201` | 400, 401 |
-| `PATCH` | `/api/chores/:id` | Изменённые поля или `completed: true` + `date` | `200` | 400, 401, 404 |
-| `DELETE` | `/api/chores/:id` | — | `204` | 400, 401, 404 |
-| `GET` | `/api/items` | — | `200` | 401 |
-| `POST` | `/api/items` | `title` | `201` | 400, 401, 409 |
-| `PATCH` | `/api/items/:id` | `title` или `action` (`claim`, `release`, `buy` + `amount`) | `200` | 400, 401, 404, 409 |
-| `DELETE` | `/api/items/:id` | — | `204` | 400, 401, 404 |
-| `GET` | `/api/expenses` | — | `200` | 401 |
-| `POST` | `/api/expenses` | `title`, `amount`, `payerId`, `people`, `date` | `201` | 400, 401 |
-| `PATCH` | `/api/expenses/:id` | Изменённые поля | `200` | 400, 401, 404 |
-| `DELETE` | `/api/expenses/:id` | — | `204` | 400, 401, 404 |
-
-- `:id` — целое положительное число. Неверный формат даёт `400`, отсутствие записи в активном доме — `404`. Для защищённых запросов без активной сессии сервер возвращает `401`.
-- Дата должна существовать и иметь формат `YYYY-MM-DD`. Для разового дела задайте `period` равным `0`, для повторяющегося укажите интервал в днях `1`, `2` или `7`. При завершении передайте текущую плановую дату.
-- Сумма указывается целым положительным числом в тенге. ID в `people` не должны повторяться. Сначала закрепите покупку за собой. Чтобы не создавать расход, отправьте `amount: null`. Дубликат в списке или попытка занять уже закреплённую позицию дают `409`.
-- Ответ `204` пуст. Некорректный JSON даёт `400`, неизвестный путь — `404`, непредвиденная ошибка сервера — `500` с общим сообщением в JSON.
-
-**`iconKey`** — `cook`, `dish`, `clean`, `trash`, `wash`, `vacuum`, `mop`, `basket`, `plant`, `iron`, `bed`, `other`.
+[22 маршрута, поля запросов и коды ответов](server/README.md#api) · [Команда Newman и результаты](server/README.md#postman-and-newman) · [Коллекция Postman](server/postman/Uyde.postman_collection.json)
 
 <a name="examples"></a>
 
 ## Примеры
 
-Откройте Git Bash или Bash во втором терминале. Пример рассчитан на только что запущенный локальный сервер. При добавлении записей ID растут.
+Выполните запросы после входа в дом. В начальном наборе `ASTANA24` шесть задач. На второй странице одна задача. При поиске по ID имя исполнителя возвращается в поле `assigneeName`.
 
-### 1. Создать дом
-
-```sh
-base=http://localhost:3000/api
-jar=$(mktemp)
-curl -sS -w '\n' -c "$jar" -H 'Content-Type: application/json' -d '{"title":"Flat 24","name":"Ari"}' "$base/homes"
+```http
+GET /api/chores?page=2&limit=5
+GET /api/chores/1
+GET /api/weather/astana
 ```
-
-**201 Created**
-
-```json
-{"id":1}
-```
-
-### 2. Добавить повторяющееся дело
-
-```sh
-curl -sS -w '\n' -b "$jar" -H 'Content-Type: application/json' -d '{"title":"Cook dinner","assigneeId":1,"date":"2026-12-27","period":1,"iconKey":"cook"}' "$base/chores"
-```
-
-**201 Created**
-
-```json
-{
-  "title": "Cook dinner",
-  "assigneeId": 1,
-  "date": "2026-12-27",
-  "period": 1,
-  "iconKey": "cook",
-  "id": 1,
-  "homeId": 1
-}
-```
-
-### 3. Применить фильтр, проверить две ошибки и выйти
-
-```sh
-curl -sS -w '\n' -b "$jar" "$base/chores?assigneeId=1"
-curl -sS -i -w '\n' -b "$jar" "$base/chores/abc"
-curl -sS -i -w '\n' -b "$jar" "$base/chores/999999"
-curl -sS -i -w '\n' -X DELETE -b "$jar" "$base/session"
-rm -f "$jar"
-```
-
-| Ввод | HTTP | JSON |
-| --- | --- | --- |
-| `abc` | 400 | `{"message":"ID must be a positive integer"}` |
-| `999999` | 404 | `{"message":"Chore not found"}` |
 
 <a name="layout"></a>
 
@@ -206,6 +120,8 @@ rm -f "$jar"
 | `client/css/` | Макет, элементы управления и зимняя тема |
 | `client/js/` | Экраны, состояние, переводы и запросы fetch |
 | `server/` | Команды npm, зафиксированные версии пакетов и описание API |
+| `server/db/` | Схема и начальные данные |
+| `server/postman/` | Запросы и проверки API |
 | `server/src/` | `app.js` создаёт и экспортирует приложение Express. `server.js` выбирает порт и запускает сервер. |
 | `server/src/routes/` | Связывают методы HTTP и пути с обработчиками |
 | `server/src/controllers/` | Проверяют операцию и отправляют HTTP-ответ |
@@ -217,11 +133,11 @@ rm -f "$jar"
 
 ## Команда
 
-| Имя | GitHub | Вклад |
+| Имя | GitHub | Область проверки |
 | --- | --- | --- |
-| Beimzhan Otegen | [@PactusOs](https://github.com/PactusOs) | **Руководитель.** Настройка Express, журнал запросов, ошибки, коды приглашений, сессии и подключение маршрутов. |
-| Meiirbek Berdibek | [@Mikosh001](https://github.com/Mikosh001) | Интерфейс, переводы, fetch, проверка ID, операции с делами, фильтр, история и смена дежурного. |
-| Aslan Sabyr | [@Asikxz008](https://github.com/Asikxz008) | Список покупок, закрепление и освобождение позиции, регистрация покупки и операции с расходами. |
+| Beimzhan Otegen | [@PactusOs](https://github.com/PactusOs) | Схема базы, начальные данные, пул подключений, сессии и интеграция Express. |
+| Meiirbek Berdibek | [@Mikosh001](https://github.com/Mikosh001) | Запросы задач, разбивка по страницам, история, погода и клиент на трёх языках. |
+| Aslan Sabyr | [@Asikxz008](https://github.com/Asikxz008) | Покупки, транзакции оплаты, участники чеков, Postman и инструкция по серверу. |
 
 ---
 
