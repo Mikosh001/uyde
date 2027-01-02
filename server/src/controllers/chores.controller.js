@@ -1,15 +1,29 @@
 import * as model from '../models/chore.model.js'
+import { positiveInteger } from '../middleware/validateId.js'
 
 const missing = res => res.status(404).json({ message: 'Chore not found' })
 
 export function list(req, res) {
-  const value = req.query.assigneeId
-  if (value === undefined) return res.json(model.list(req.home.id))
-  const id = Number(value)
-  if (typeof value !== 'string' || !Number.isSafeInteger(id) || id < 1) {
-    return res.status(400).json({ message: 'Invalid assignee' })
+  const { page, limit, assigneeId } = req.query
+  const pageNumber = positiveInteger(page ?? '1')
+  const pageSize = positiveInteger(limit ?? '10')
+  if (pageNumber === null || pageSize === null || pageSize > 100) {
+    return res.status(400).json({ message: 'Invalid page or limit' })
   }
-  res.json(model.list(req.home.id, id))
+
+  const assignee = assigneeId === undefined ? undefined : positiveInteger(assigneeId)
+  if (assignee === null) return res.status(400).json({ message: 'Invalid assignee' })
+
+  const chores = model.list(req.home.id, assignee)
+  if (page === undefined && limit === undefined) return res.json(chores)
+
+  const start = (pageNumber - 1) * pageSize
+  res.json({
+    data: chores.slice(start, start + pageSize),
+    page: pageNumber,
+    limit: pageSize,
+    total: chores.length
+  })
 }
 
 export function get(req, res) {
