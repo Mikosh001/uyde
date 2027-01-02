@@ -2,57 +2,54 @@ import * as model from '../models/budget.model.js'
 
 const bad = res => res.status(400).json({ message: 'Invalid data' })
 const conflict = res => res.status(409).json({ message: 'Item unavailable' })
-const text = s => typeof s === 'string' && s.trim()
-const duplicate = (home, title, id) => model.listItems(home.id).some(
-  x => x.id !== id && !x.done && x.title.toLowerCase() === title.trim().toLowerCase()
-)
-
-export function items(req, res) {
-  res.json(model.listItems(req.home.id))
-}
-
-export function createItem(req, res) {
-  const title = req.body && req.body.title
-  if (!text(title)) return bad(res)
-  if (duplicate(req.home, title)) return conflict(res)
-  res.status(201).json(model.addItem(req.home.id, title.trim()))
-}
-
 const missing = res => res.status(404).json({ message: 'Record not found' })
-const getItem = req => model.listItems(req.home.id).find(x => x.id === req.id)
+const text = s => typeof s === 'string' && s.trim()
+const positive = n => Number.isSafeInteger(n) && n > 0 && n <= 2147483647
 
-export function updateItem(req, res) {
-  const item = getItem(req)
+export async function items(req, res) {
+  res.json(await model.listItems(req.home.id))
+}
+
+export async function getItem(req, res) {
+  const item = await model.getItem(req.home.id, req.id)
   if (!item) return missing(res)
-  if (item.done) return conflict(res)
-  const data = req.body || {}
-  const { title, action, amount } = data
-  const count = Object.keys(data).length
-  if (text(title) && count === 1) {
-    if (duplicate(req.home, title, item.id)) return conflict(res)
-    item.title = title.trim()
-  } else if (action === 'claim' && count === 1) {
-    if (item.claimId !== null) return conflict(res)
-    item.claimId = req.user.id
-  } else if (action === 'release' && count === 1) {
-    if (item.claimId !== req.user.id) return conflict(res)
-    item.claimId = null
-  } else if (action === 'buy' && count === 2) {
-    if (item.claimId !== req.user.id) return conflict(res)
-    if (amount !== null && !positive(amount)) return bad(res)
-    model.buy(item, req.home, req.user.id, amount)
-  } else return bad(res)
   res.json(item)
 }
 
-export function deleteItem(req, res) {
-  const item = getItem(req)
-  if (!item) return missing(res)
-  model.removeItem(item)
-  res.sendStatus(204)
+export async function createItem(req, res) {
+  const data = req.body || {}
+  if (!text(data.title) || Object.keys(data).length !== 1) return bad(res)
+  const item = await model.addItem(req.home.id, data.title.trim())
+  if (!item) return conflict(res)
+  res.location('/api/items/' + item.id).status(201).json(item)
 }
 
-const positive = n => Number.isSafeInteger(n) && n > 0
+export async function updateItem(req, res) {
+  const data = req.body || {}
+  const { title, action, amount } = data
+  const count = Object.keys(data).length
+  const rename = text(title) && count === 1
+  const claim = ['claim', 'release'].includes(action) && count === 1
+  const buy = action === 'buy' && count === 2 && (amount === null || positive(amount))
+  if (!rename && !claim && !buy) return bad(res)
+
+  let item
+  try {
+    item = await model.changeItem(req.home.id, req.id, req.user.id,
+      rename ? { title: title.trim() } : data)
+  } catch (error) {
+    if (error.code === '23505' && error.constraint === 'items_open_title') return conflict(res)
+    throw error
+  }
+  if (item === false) return conflict(res)
+  if (!item) return missing(res)
+  res.json(item)
+}
+
+export async function deleteItem(req, res) {
+  if (!await model.removeItem(req.home.id, req.id)) return missing(res)
+  res.sendStatus(204)
+}
 
 function valid(data, home) {
   if (!data || Object.keys(data).length !== 5) return false
@@ -60,38 +57,42 @@ function valid(data, home) {
   const ids = home.members.map(m => m.id)
   if (!ids.includes(data.payerId)) return false
   if (!Array.isArray(data.people) || data.people.length === 0) return false
-  const seen = []
-  for (const id of data.people) {
-    if (!ids.includes(id) || seen.includes(id)) return false
-    seen.push(id)
-  }
+  if (new Set(data.people).size !== data.people.length) return false
+  if (!data.people.every(id => ids.includes(id))) return false
   if (typeof data.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data.date)) return false
   return new Date(data.date).toJSON() === data.date + 'T00:00:00.000Z'
 }
 
-export function expenses(req, res) {
-  res.json(model.listExpenses(req.home.id))
+export async function expenses(req, res) {
+  res.json(await model.listExpenses(req.home.id))
 }
 
-export function createExpense(req, res) {
-  if (!valid(req.body, req.home)) return bad(res)
-  res.status(201).json(model.addExpense(req.home.id, req.body))
-}
-
-const getExpense = req => model.listExpenses(req.home.id).find(x => x.id === req.id)
-
-export function updateExpense(req, res) {
-  const expense = getExpense(req)
+export async function getExpense(req, res) {
+  const [expense] = await model.listExpenses(req.home.id, req.id)
   if (!expense) return missing(res)
-  const { id, homeId, ...old } = expense
-  if (!Object.keys(req.body || {}).length || !valid({ ...old, ...req.body }, req.home)) return bad(res)
-  Object.assign(expense, req.body)
   res.json(expense)
 }
 
-export function deleteExpense(req, res) {
-  const expense = getExpense(req)
+export async function createExpense(req, res) {
+  if (!valid(req.body, req.home)) return bad(res)
+  const expense = await model.addExpense(req.home.id, req.body)
+  res.location('/api/expenses/' + expense.id).status(201).json(expense)
+}
+
+export async function updateExpense(req, res) {
+  const [expense] = await model.listExpenses(req.home.id, req.id)
   if (!expense) return missing(res)
-  model.removeExpense(expense)
+  const { id, homeId, ...old } = expense
+  const changes = req.body || {}
+  if (!Object.keys(changes).length) return bad(res)
+  const data = { ...old, ...changes }
+  if (!valid(data, req.home)) return bad(res)
+  const saved = await model.updateExpense(homeId, id, data)
+  if (!saved) return missing(res)
+  res.json(saved)
+}
+
+export async function deleteExpense(req, res) {
+  if (!await model.removeExpense(req.home.id, req.id)) return missing(res)
   res.sendStatus(204)
 }
