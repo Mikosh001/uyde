@@ -1,5 +1,29 @@
 'use strict'
 // Set data-source="api" in index.html when Express serves the client.
+let chorePage = 1
+
+async function loadChores(path) {
+  if (search) return request(path)
+
+  const paged = tab === 'chores' && filter !== 'hist'
+  const limit = paged ? 5 : 100
+  const separator = path.includes('?') ? '&' : '?'
+  const getPage = page => request(`${path}${separator}page=${page}&limit=${limit}`)
+  let result = await getPage(paged ? chorePage : 1)
+
+  if (paged && result.page > 1 && !result.data.length) {
+    const lastPage = Math.max(1, Math.ceil(result.total / limit))
+    result = await getPage(lastPage)
+  }
+  if (!paged) {
+    for (let page = 2; page <= Math.ceil(result.total / limit); page++) {
+      const next = await getPage(page)
+      result.data.push(...next.data)
+    }
+  }
+  return result
+}
+
 let lookup = '',
   fetching = 0
 async function request(path, method = 'GET', data) {
@@ -39,14 +63,15 @@ async function loadHome() {
   if (!home) return false
   const ids = home.members.map((m) => m.id)
   const pendingFilter = filter,
-    pendingSearch = search
+    pendingSearch = search,
+    pendingTab = tab
   const path = search
     ? '/chores/' + encodeURIComponent(search)
     : filter === 'mine'
       ? '/chores?assigneeId=' + home.userId
       : '/chores'
   const [chores, history, expenses, items] = await Promise.all([
-    request(path).catch((err) => {
+    loadChores(path).catch((err) => {
       if (!pendingSearch || ![400, 404].includes(err.status)) throw err
       return err
     }),
@@ -54,15 +79,18 @@ async function loadHome() {
     request('/expenses'),
     request('/items'),
   ])
-  if (ticket !== fetching || pendingFilter !== filter || pendingSearch !== search) return false
-  lookup = chores instanceof Error ? chores.message : ''
+  if (ticket !== fetching || pendingFilter !== filter || pendingSearch !== search || pendingTab !== tab) return false
+  lookup = chores instanceof Error ? (chores.status === 400 ? 'badId' : 'notfound') : ''
+  const rows = lookup ? [] : search ? [chores] : chores.data
+  if (!search && !lookup) chorePage = chores.page
   const convert = (o) => ({ ...o, owner: ids.indexOf(o.assigneeId) })
   const current = {
     ...home,
     ids,
     user: ids.indexOf(home.userId),
     members: home.members.map((m) => m.name),
-    tasks: lookup ? [] : (Array.isArray(chores) ? chores : [chores]).map(convert),
+    tasks: rows.map(convert),
+    pages: search || lookup ? 1 : Math.ceil(chores.total / chores.limit),
     history: history.map(convert),
     expenses: expenses.map((e) => ({
       ...e,
@@ -99,7 +127,10 @@ async function syncWrite(path, method, data, entering = false) {
   filter = 'all'
   search = ''
   lookup = ''
-  if (entering) tab = 'main'
+  if (entering) {
+    chorePage = 1
+    tab = 'main'
+  }
   if (!(await refresh())) return
   if (entering) window.scrollTo(0, 0)
   toast(tr(method === 'DELETE' ? 'deleted' : 'saved'))

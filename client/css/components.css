@@ -376,3 +376,24 @@ body:not(.winter) .welcome-copy .actions .secondary:hover {
 .forecast:hover {
   text-decoration: underline;
 }
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+@media (max-width: 380px) {
+  .pager {
+    gap: 6px;
+  }
+  .pager button {
+    padding-inline: 8px;
+  }
+  .inputrow input {
+    min-width: 0;
+  }
+}

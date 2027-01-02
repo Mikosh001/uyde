@@ -1,5 +1,7 @@
 'use strict'
 const words = {
+  prevPage: '← Артқа|← Назад|← Back',
+  nextPage: 'Келесі →|Далее →|Next →',
   main: 'Басты бет|Главная|Home',
   chores: 'Кезек|Задачи|Chores',
   money: 'Шығын|Расходы|Expenses',
