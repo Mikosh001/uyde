@@ -57,11 +57,8 @@ function valid(data, home) {
   const ids = home.members.map(m => m.id)
   if (!ids.includes(data.payerId)) return false
   if (!Array.isArray(data.people) || data.people.length === 0) return false
-  const seen = []
-  for (const id of data.people) {
-    if (!ids.includes(id) || seen.includes(id)) return false
-    seen.push(id)
-  }
+  if (new Set(data.people).size !== data.people.length) return false
+  if (!data.people.every(id => ids.includes(id))) return false
   if (typeof data.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data.date)) return false
   return new Date(data.date).toJSON() === data.date + 'T00:00:00.000Z'
 }
@@ -70,18 +67,26 @@ export async function expenses(req, res) {
   res.json(await model.listExpenses(req.home.id))
 }
 
+export async function getExpense(req, res) {
+  const [expense] = await model.listExpenses(req.home.id, req.id)
+  if (!expense) return missing(res)
+  res.json(expense)
+}
+
 export async function createExpense(req, res) {
   if (!valid(req.body, req.home)) return bad(res)
   const expense = await model.addExpense(req.home.id, req.body)
-  res.status(201).json(expense)
+  res.location('/api/expenses/' + expense.id).status(201).json(expense)
 }
 
 export async function updateExpense(req, res) {
   const [expense] = await model.listExpenses(req.home.id, req.id)
   if (!expense) return missing(res)
   const { id, homeId, ...old } = expense
-  const data = { ...old, ...req.body }
-  if (!Object.keys(req.body || {}).length || !valid(data, req.home)) return bad(res)
+  const changes = req.body || {}
+  if (!Object.keys(changes).length) return bad(res)
+  const data = { ...old, ...changes }
+  if (!valid(data, req.home)) return bad(res)
   const saved = await model.updateExpense(homeId, id, data)
   if (!saved) return missing(res)
   res.json(saved)
