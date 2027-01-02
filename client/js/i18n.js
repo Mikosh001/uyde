@@ -7,6 +7,9 @@ const words = {
   house: 'Үй|Дом|House',
   settings: 'Баптаулар|Настройки|Settings',
   hi: 'Сәлем, |Привет, |Hi, ',
+  astana: 'Астана|Астана|Astana',
+  wind: 'Жел|Ветер|Wind',
+  kmh: 'км/сағ|км/ч|km/h',
   slogan: 'Бір үй. Ортақ тәртіп.|Один дом. Общий порядок.|One home. Shared routines.',
   demo: 'Деректер осы браузерде сақталады|Данные хранятся в этом браузере|Data is saved in this browser',
   noStorage:

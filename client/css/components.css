@@ -362,3 +362,17 @@ html[data-motion='full'] .taskArt {
 body:not(.winter) .welcome-copy .actions .secondary:hover {
   background: white;
 }
+
+.forecast {
+  display: inline-block;
+  color: var(--accent);
+  background: var(--light);
+  font-size: 0.86rem;
+  padding: 9px 15px;
+  border-radius: 15px;
+  margin-bottom: 16px;
+  text-decoration: none;
+}
+.forecast:hover {
+  text-decoration: underline;
+}

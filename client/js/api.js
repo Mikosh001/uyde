@@ -24,6 +24,15 @@ function reportFailure(err) {
   if ($('#err')) $('#err').textContent = message
   else toast(esc(message))
 }
+async function loadWeather(home) {
+  try {
+    home.weather = await request('/weather/astana')
+  } catch {
+    home.weather = null
+  }
+  if (h === home && db.signedIn && tab === 'main' && !$('#popup').firstChild) render()
+}
+
 async function loadHome() {
   const ticket = ++fetching
   const home = await request('/homes/current')
@@ -66,6 +75,7 @@ async function loadHome() {
   db.active = 0
   db.signedIn = true
   h = current
+  if (tab === 'main' || tab === 'entry') loadWeather(current)
   return true
 }
 async function refresh() {
