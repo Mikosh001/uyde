@@ -10,6 +10,9 @@ function mainView() {
     o = current.shift(),
     bal = ledger()[h.user],
     need = h.items.filter((i) => !i.done).length
+  const forecast = remote && h.weather
+    ? `<a class="forecast" href="https://open-meteo.com/" target="_blank" rel="noopener">${tr('astana')} · ${h.weather.temperatureC} °C · ${tr('wind')} ${h.weather.windKmh} ${tr('kmh')} · Open-Meteo ↗</a>`
+    : ''
   const tile = (a, k, v, c) =>
     btn(
       'go:' + a,
@@ -24,6 +27,7 @@ function mainView() {
       btn('go:house', icon('house', 18) + homeName(h) + chev, 'homeTag'),
       date[0].toUpperCase() + date.slice(1),
     ) +
+    forecast +
     `<div class="homegrid">${hero(o)}
  <div class="info">${tile('money', 'bal', net(bal), 'warm')}${tile('shop', 'shop', need + ' ' + (db.lang === 2 && need === 1 ? 'item' : tr('items')), '')}</div>
  ${box(

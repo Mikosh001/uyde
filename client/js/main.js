@@ -85,6 +85,7 @@ function navigate(to) {
   undoState = null
   closePop()
   tab = to
+  chorePage = 1
   filter = 'all'
   search = ''
   lookup = ''
@@ -114,7 +115,12 @@ async function handle(act) {
       save()
       navigate('entry')
       break
+    case 'page':
+      chorePage = id
+      await refresh()
+      break
     case 'filter':
+      chorePage = 1
       filter = b
       search = ''
       if (remote) await refresh()
@@ -133,6 +139,7 @@ async function handle(act) {
       itemModal(id)
       break
     case 'clear':
+      chorePage = 1
       filter = 'all'
       search = ''
       if (remote) await refresh()
@@ -274,6 +281,7 @@ document.addEventListener('submit', async (e) => {
   e.preventDefault()
   const form = e.target
   if (form.getAttribute('id') === 'search') {
+    chorePage = 1
     search = form.elements.id.value.trim()
     filter = 'all'
     if (remote) await refresh()

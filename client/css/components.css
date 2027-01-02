@@ -362,3 +362,38 @@ html[data-motion='full'] .taskArt {
 body:not(.winter) .welcome-copy .actions .secondary:hover {
   background: white;
 }
+
+.forecast {
+  display: inline-block;
+  color: var(--accent);
+  background: var(--light);
+  font-size: 0.86rem;
+  padding: 9px 15px;
+  border-radius: 15px;
+  margin-bottom: 16px;
+  text-decoration: none;
+}
+.forecast:hover {
+  text-decoration: underline;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+@media (max-width: 380px) {
+  .pager {
+    gap: 6px;
+  }
+  .pager button {
+    padding-inline: 8px;
+  }
+  .inputrow input {
+    min-width: 0;
+  }
+}
